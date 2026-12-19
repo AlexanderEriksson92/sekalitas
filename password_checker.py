@@ -1,4 +1,5 @@
 import getpass
+import argparse
 
 
 def get_password():
@@ -17,6 +18,17 @@ def check_password_strength(password):
     return checks
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="A Python-based password checker."
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version="sekalitas 0.1.0"
+    )
+
+    parser.parse_args()
+
     password = get_password()
     checks = check_password_strength(password)
 
@@ -25,7 +37,6 @@ def main():
     for check, passed in checks.items():
         status = "PASS" if passed else "FAIL"
         print(f"{check}: {status}")
-
 
 if __name__ == "__main__":
     main()
