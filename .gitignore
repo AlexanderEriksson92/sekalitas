@@ -1,0 +1,14 @@
+# Environment variables and API keys
+.env
+.env.*
+
+# Temporary files
+__pycache__/
+*.pyc
+*.tmp
+
+# Output files
+*.log
+*.csv
+*.json
+*.txt
