@@ -1,5 +1,6 @@
 import getpass
 import argparse
+import sys
 
 
 def get_password():
@@ -30,6 +31,11 @@ def main():
     parser.parse_args()
 
     password = get_password()
+
+    if password == "":
+        print("You must enter a password to continue.")
+        sys.exit(1)
+
     checks = check_password_strength(password)
 
     print("\nPassword strength analysis:")
