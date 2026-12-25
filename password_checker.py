@@ -1,3 +1,4 @@
+
 import getpass
 import argparse
 import sys
@@ -6,6 +7,7 @@ import sys
 def get_password():
     password = getpass.getpass("Enter your password: ")
     return password
+
 
 def check_password_strength(password):
     checks = {
@@ -17,6 +19,21 @@ def check_password_strength(password):
     }
 
     return checks
+
+
+def check_rockyou(password, wordlist_path):
+    try:
+        with open(wordlist_path, "r", encoding="utf-8", errors="ignore") as wordlist:
+            for line in wordlist:
+                if line.rstrip("\n\r") == password:
+                    return True
+
+        return False
+
+    except FileNotFoundError:
+        print(f"Error: Wordlist not found: {wordlist_path}")
+        return None
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -38,12 +55,20 @@ def main():
 
     checks = check_password_strength(password)
 
+    wordlist_path = "/usr/share/wordlists/rockyou.txt"
+    rockyou_result = check_rockyou(password, wordlist_path)
+
+    if rockyou_result is True:
+        print("WARNING: Password found in rockyou.txt!")
+    elif rockyou_result is False:
+        print("Password not found in rockyou.txt.")
+
     print("\nPassword strength analysis:")
 
     for check, passed in checks.items():
         status = "PASS" if passed else "FAIL"
         print(f"{check}: {status}")
 
+
 if __name__ == "__main__":
     main()
-
