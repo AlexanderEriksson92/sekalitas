@@ -56,6 +56,14 @@ Show version:
 python3 password_checker.py --version
 ```
 
+## Screenshot
+
+![Program output](screenshot.png)
+
+## Flowchart
+
+![Program flowchart](flowchart.png)
+
 ## AI Usage
 
 AI tools have been used during project development to assist with code development, documentation, security review, testing guidance, and GitHub workflow tasks.
