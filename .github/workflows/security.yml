@@ -3,7 +3,7 @@ name: Security Checks
 
 on:
   push:
-    branches: [main, feature/security-actions]
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -41,6 +41,8 @@ jobs:
 
       - name: Run Gitleaks
         uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   codeql:
     name: CodeQL Analysis
