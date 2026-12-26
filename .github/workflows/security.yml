@@ -3,7 +3,7 @@ name: Security Checks
 
 on:
   push:
- 	 branches: [main, feature/security-actions]
+    branches: [main, feature/security-actions]
   pull_request:
     branches: [main]
 
