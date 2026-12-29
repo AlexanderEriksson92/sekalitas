@@ -2,26 +2,37 @@
 import argparse
 import getpass
 import os
+import platform
 import sys
 
 
+# Terminal colors
 GREEN = "\033[92m"
 RED = "\033[91m"
 YELLOW = "\033[93m"
 CYAN = "\033[96m"
 RESET = "\033[0m"
 
+# Environment and exit codes
+SUPPORTED_OS = ("Linux",)
+WORDLIST_PATH = "/usr/share/wordlists/rockyou.txt"
+EXIT_INPUT_ERROR = 1
+EXIT_ENVIRONMENT_ERROR = 2
 
+
+# Adds color to terminal output when supported
 def color(text, color_code):
     if sys.stdout.isatty() and "NO_COLOR" not in os.environ:
         return f"{color_code}{text}{RESET}"
     return text
 
 
+# Hides password input
 def get_password():
     return getpass.getpass("Enter your password: ")
 
 
+# Checks password requirements and returns the results
 def check_password_strength(password):
     return {
         "At least 12 characters": len(password) >= 12,
@@ -32,6 +43,58 @@ def check_password_strength(password):
     }
 
 
+# Checks that the operating system is supported
+def check_operating_system():
+    system = platform.system()
+    if system not in SUPPORTED_OS:
+        return (
+            f"Unsupported operating system: {system}. "
+            f"Supported: {', '.join(SUPPORTED_OS)}."
+        )
+    return None
+
+
+# Checks that Python 3 is available
+def check_dependencies():
+    if sys.version_info.major < 3:
+        return f"Python 3 is required, found {sys.version_info.major}."
+    return None
+
+
+# Checks that the wordlist exists, is a readable regular file and can be opened
+def check_wordlist(wordlist_path):
+    if not os.path.exists(wordlist_path):
+        return f"Wordlist not found: {wordlist_path}"
+    if not os.path.isfile(wordlist_path):
+        return f"Wordlist path is not a regular file: {wordlist_path}"
+
+    directory = os.path.dirname(wordlist_path) or "."
+    if not os.access(directory, os.X_OK):
+        return f"Missing search permission for directory: {directory}"
+    if not os.access(wordlist_path, os.R_OK):
+        return f"Missing read permission for wordlist: {wordlist_path}"
+
+    # os.access is not reliable on all filesystems; verify with a real open()
+    try:
+        with open(wordlist_path, "r", encoding="utf-8", errors="ignore"):
+            pass
+    except OSError as exc:
+        return f"Cannot read wordlist: {wordlist_path} ({exc.strerror or exc})"
+    return None
+
+
+# Runs all environment checks and returns an error message, or None when OK
+def check_environment(wordlist_path=WORDLIST_PATH):
+    error = check_operating_system()
+    if error:
+        return error
+    error = check_dependencies()
+    if error:
+        return error
+    return check_wordlist(wordlist_path)
+
+
+# Searches for the password in the wordlist
 def check_rockyou(password, wordlist_path):
     try:
         with open(wordlist_path, "r", encoding="utf-8", errors="ignore") as wordlist:
@@ -41,12 +104,16 @@ def check_rockyou(password, wordlist_path):
 
         return False
 
-    except FileNotFoundError:
-        return None
-    except PermissionError:
+    except OSError as exc:
+        reason = exc.strerror or str(exc)
+        print(
+            color(f"Error: Cannot read wordlist '{wordlist_path}': {reason}", RED),
+            file=sys.stderr,
+        )
         return None
 
 
+# Main function that runs the program
 def main():
     parser = argparse.ArgumentParser(
         description="A Python-based password checker."
@@ -58,19 +125,33 @@ def main():
     )
     parser.parse_args()
 
-    password = get_password()
+    environment_error = check_environment(WORDLIST_PATH)
+    if environment_error:
+        print(color(f"Error: {environment_error}", RED), file=sys.stderr)
+        sys.exit(EXIT_ENVIRONMENT_ERROR)
+
+    try:
+        password = get_password()
+    except (EOFError, KeyboardInterrupt):
+        print(color("\nError: Password input was cancelled.", RED), file=sys.stderr)
+        sys.exit(EXIT_INPUT_ERROR)
 
     if not password:
         print(color("Error: You must enter a password.", RED))
-        sys.exit(1)
+        sys.exit(EXIT_INPUT_ERROR)
 
     checks = check_password_strength(password)
+
+    # Collects failed password requirements
     failed_checks = [
         check for check, passed in checks.items() if not passed
     ]
 
-    wordlist_path = "/usr/share/wordlists/rockyou.txt"
+    wordlist_path = WORDLIST_PATH
     rockyou_result = check_rockyou(password, wordlist_path)
+
+    if rockyou_result is None:
+        sys.exit(EXIT_ENVIRONMENT_ERROR)
 
     print("\n" + color("=" * 45, CYAN))
     print(color("       SEKALITAS PASSWORD REPORT", CYAN))
@@ -87,6 +168,7 @@ def main():
 
     print("\nPASSWORD STRENGTH ANALYSIS")
 
+    # Displays each requirement and its result
     for check, passed in checks.items():
         status = color("PASS", GREEN) if passed else color("FAIL", RED)
         print(f"{check}: {status}")
@@ -94,6 +176,7 @@ def main():
     if failed_checks:
         print(color("\nWHY YOUR PASSWORD IS WEAK:", RED))
 
+        # Explains why each requirement failed
         failure_reasons = {
             "At least 12 characters": "It is shorter than 12 characters.",
             "Uppercase letter": "It does not contain an uppercase letter.",
@@ -107,6 +190,7 @@ def main():
 
     print("\n" + color("-" * 45, CYAN))
 
+    # Determines the overall password result
     if failed_checks or rockyou_result is True:
         print(color("OVERALL RESULT: WEAK PASSWORD", RED))
     elif rockyou_result is None:
@@ -117,5 +201,6 @@ def main():
     print(color("=" * 45, CYAN))
 
 
+# Runs main() when the script is executed directly
 if __name__ == "__main__":
     main()

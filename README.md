@@ -2,7 +2,7 @@
 
 A Python-based password security checker developed as an educational IT and cybersecurity project.
 
-The application evaluates password strength and checks whether a password appears in the commonly used `rockyou.txt` wordlist. The project also explores password hashing and controlled password-cracking demonstrations using Hashcat.
+The application evaluates password strength and checks whether a password appears in the commonly used `rockyou.txt` wordlist.
 
 ## Purpose
 
@@ -11,9 +11,8 @@ The goal is to demonstrate password security risks, identify weak passwords, and
 ## Features
 
 - Password strength analysis.
-- Checks for minimum length, uppercase letters, lowercase letters, numbers, and special characters.
+- Checks for at least 12 characters, one uppercase letter, one lowercase letter, one number, and one special character (any non-alphanumeric character).
 - Integration with the `rockyou.txt` wordlist.
-- Password hashing and Hashcat testing for controlled demonstrations.
 - Command-line help and version information.
 
 ## Requirements
@@ -21,7 +20,6 @@ The goal is to demonstrate password security risks, identify weak passwords, and
 - Python 3
 - Kali Linux or another compatible Linux environment.
 - `rockyou.txt` wordlist for wordlist checking.
-- Hashcat for password-cracking demonstrations.
 
 ## Installation
 
@@ -34,7 +32,7 @@ cd sekalitas
 
 Ensure Python 3 is installed.
 
-For wordlist and Hashcat functionality, ensure the required tools and wordlist are available in your environment.
+For wordlist functionality, ensure the required wordlist is available in your environment.
 
 ## Usage
 
@@ -76,9 +74,6 @@ AI usage is also documented in individual pull requests.
 
 Sekalitas is intended for educational purposes and controlled security testing.
 
-Hashcat demonstrations should use test passwords and hashes created specifically for this project. The tool is not intended for unauthorized password cracking.
-
 ## Future Development
 
 See [VISION.md](VISION.md) for the project's long-term goals and planned improvements.
-
