@@ -125,7 +125,15 @@ def main():
     )
     parser.parse_args()
 
-    environment_error = check_environment(WORDLIST_PATH)
+    wordlist_path = os.environ.get("WORDLIST_PATH", WORDLIST_PATH)
+    if not wordlist_path.strip():
+        print(
+            color("Error: Environment variable WORDLIST_PATH cannot be empty.", RED),
+            file=sys.stderr,
+        )
+        sys.exit(EXIT_ENVIRONMENT_ERROR)
+
+    environment_error = check_environment(wordlist_path)
     if environment_error:
         print(color(f"Error: {environment_error}", RED), file=sys.stderr)
         sys.exit(EXIT_ENVIRONMENT_ERROR)
@@ -147,7 +155,6 @@ def main():
         check for check, passed in checks.items() if not passed
     ]
 
-    wordlist_path = WORDLIST_PATH
     rockyou_result = check_rockyou(password, wordlist_path)
 
     if rockyou_result is None:
